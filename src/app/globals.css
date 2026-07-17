@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f3efe6;
+  --foreground: #1a1f1c;
+  --surface: #fffdf8;
+  --border: #ddd4c4;
+  --muted: #7a7468;
+  --muted-fg: #4a463e;
+  --accent: #0f6b5c;
+  --accent-soft: #d7efe8;
+  --chip: #efe8da;
+  --hero-from: #1c3d36;
+  --hero-to: #0f6b5c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-display);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #d9ebe4 0%, transparent 55%),
+    radial-gradient(900px 400px at 100% 0%, #f0e2c8 0%, transparent 50%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display), "Apple SD Gothic Neo", sans-serif;
+  min-height: 100vh;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+a {
+  color: inherit;
+  text-decoration: none;
 }

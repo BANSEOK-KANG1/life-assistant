@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  settings  UserSettings?
+  briefings Briefing[]
+  englishItems EnglishItem[]
+}
+
+model UserSettings {
+  id               String  @id @default(cuid())
+  userId           String  @unique
+  user             Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  briefingHour     Int     @default(7)
+  interestKeywords String  @default("[]")
+  englishLevel     String  @default("intermediate")
+}
+
+model Source {
+  id       String  @id @default(cuid())
+  name     String
+  feedUrl  String  @unique
+  category String
+  enabled  Boolean @default(true)
+  outlet   String?
+}
+
+model Briefing {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      Profile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String
+  type      String
+  payload   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date, type])
+  @@index([date, type])
+}
+
+model EnglishItem {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         Profile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word         String
+  meaning      String
+  exampleEn    String?
+  exampleKo    String?
+  status       String   @default("new")
+  sourceTitle  String?
+  sourceUrl    String?
+  createdAt    DateTime @default(now())
+  nextReviewAt DateTime?
+
+  @@index([status])
+}

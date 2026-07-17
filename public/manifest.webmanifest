@@ -1,0 +1,10 @@
+{
+  "name": "Life Assistant",
+  "short_name": "Life",
+  "description": "아침 브리핑 · 시사 · 국제 · 영어 비서",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3efe6",
+  "theme_color": "#0f6b5c",
+  "lang": "ko"
+}
