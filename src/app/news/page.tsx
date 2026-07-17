@@ -1,13 +1,13 @@
 import { EmptyState, NewsCard, SectionHeader } from "@/components/Cards";
 import { GenerateBriefingButton } from "@/components/GenerateBriefingButton";
-import { todayDateString } from "@/lib/date";
-import { getBriefingPayload } from "@/lib/pipeline";
-import type { NewsPayload } from "@/lib/types";
+import { getOrCreateTodayBriefings } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 export default async function NewsPage() {
-  const payload = await getBriefingPayload<NewsPayload>("news", todayDateString());
+  const bundle = await getOrCreateTodayBriefings();
+  const payload = bundle.newsPayload;
 
   return (
     <main className="space-y-5">
@@ -23,9 +23,9 @@ export default async function NewsPage() {
         </p>
       </header>
 
-      {!payload?.items?.length ? (
+      {!payload.items.length ? (
         <div className="space-y-4">
-          <EmptyState title="시사 브리핑 없음" body="홈에서 오늘 브리핑을 생성하세요." />
+          <EmptyState title="시사 브리핑 없음" body="다시 생성해 주세요." />
           <GenerateBriefingButton />
         </div>
       ) : (

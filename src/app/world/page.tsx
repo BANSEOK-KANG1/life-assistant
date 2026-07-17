@@ -1,13 +1,13 @@
 import { EmptyState, SectionHeader, WorldCard } from "@/components/Cards";
 import { GenerateBriefingButton } from "@/components/GenerateBriefingButton";
-import { todayDateString } from "@/lib/date";
-import { getBriefingPayload } from "@/lib/pipeline";
-import type { WorldPayload } from "@/lib/types";
+import { getOrCreateTodayBriefings } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 export default async function WorldPage() {
-  const payload = await getBriefingPayload<WorldPayload>("world", todayDateString());
+  const bundle = await getOrCreateTodayBriefings();
+  const payload = bundle.worldPayload;
 
   return (
     <main className="space-y-5">
@@ -23,9 +23,9 @@ export default async function WorldPage() {
         </p>
       </header>
 
-      {!payload?.issues?.length ? (
+      {!payload.issues.length ? (
         <div className="space-y-4">
-          <EmptyState title="국제 브리핑 없음" body="홈에서 오늘 브리핑을 생성하세요." />
+          <EmptyState title="국제 브리핑 없음" body="다시 생성해 주세요." />
           <GenerateBriefingButton />
         </div>
       ) : (

@@ -1,22 +1,15 @@
 import { EmptyState, EnglishLessonCard, SectionHeader } from "@/components/Cards";
 import { GenerateBriefingButton } from "@/components/GenerateBriefingButton";
 import { ReviewQueue } from "@/components/ReviewQueue";
-import { prisma } from "@/lib/db";
-import { ensureDatabase } from "@/lib/db";
-import { todayDateString } from "@/lib/date";
-import { getBriefingPayload } from "@/lib/pipeline";
-import type { EnglishPayload } from "@/lib/types";
+import { getOrCreateTodayBriefings } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 export default async function EnglishPage() {
-  await ensureDatabase();
-  const payload = await getBriefingPayload<EnglishPayload>("english", todayDateString());
-  const items = await prisma.englishItem.findMany({
-    where: { status: { not: "done" } },
-    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-    take: 30,
-  });
+  const bundle = await getOrCreateTodayBriefings();
+  const payload = bundle.englishPayload;
+  const items = bundle.englishItems.filter((i) => i.status !== "done");
 
   return (
     <main className="space-y-6">
@@ -32,9 +25,9 @@ export default async function EnglishPage() {
         </p>
       </header>
 
-      {!payload?.lesson ? (
+      {!payload.lesson ? (
         <div className="space-y-4">
-          <EmptyState title="오늘 레슨 없음" body="홈에서 브리핑을 생성하세요." />
+          <EmptyState title="오늘 레슨 없음" body="브리핑을 다시 생성하세요." />
           <GenerateBriefingButton />
         </div>
       ) : (
@@ -46,16 +39,7 @@ export default async function EnglishPage() {
 
       <section>
         <SectionHeader eyebrow="Review" title="복습 큐" />
-        <ReviewQueue
-          items={items.map((i) => ({
-            id: i.id,
-            word: i.word,
-            meaning: i.meaning,
-            status: i.status,
-            exampleEn: i.exampleEn,
-            exampleKo: i.exampleKo,
-          }))}
-        />
+        <ReviewQueue items={items} />
       </section>
     </main>
   );

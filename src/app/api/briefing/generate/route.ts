@@ -12,6 +12,7 @@ export async function POST() {
       date: result.date,
       newsCount: result.newsPayload.items.length,
       worldCount: result.worldPayload.issues.length,
+      home: result.homePayload,
     });
   } catch (e) {
     console.error(e);
